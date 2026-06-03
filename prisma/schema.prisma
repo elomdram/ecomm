@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  image     String
+  icon      String
+  order     Int       @default(0)
+  products  Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String
+  price       Int
+  oldPrice    Int?
+  image       String
+  category    String
+  categorySlug String
+  isPopular   Boolean  @default(false)
+  isNew       Boolean  @default(false)
+  isPromo     Boolean  @default(false)
+  rating      Float    @default(0)
+  reviewCount Int      @default(0)
+  inStock     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  categoryRel Category? @relation(fields: [categorySlug], references: [slug])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  avatar    String
+  rating    Int
+  comment   String
+  product   String
+  date      String
+  createdAt DateTime @default(now())
+}
+
+model FAQ {
+  id       String @id @default(cuid())
+  question String
+  answer   String
+  order    Int    @default(0)
+}
