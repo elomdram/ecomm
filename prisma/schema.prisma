@@ -7,14 +7,29 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Category {
-  id        String    @id @default(cuid())
+model User {
+  id        String   @id @default(cuid())
   name      String
-  slug      String    @unique
-  image     String
-  icon      String
-  order     Int       @default(0)
-  products  Product[]
+  phone     String   @unique
+  email     String?
+  password  String
+  quartier  String?
+  ville     String?
+  adresse   String?
+  role      String   @default("client")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Category {
+  id       String   @id @default(cuid())
+  name     String
+  slug     String   @unique
+  image    String
+  icon     String
+  order    Int      @default(0)
+  products Product[]
 }
 
 model Product {
@@ -23,29 +38,48 @@ model Product {
   description String
   price       Int
   oldPrice    Int?
-  image       String
-  category    String
-  categorySlug String
+  images      String
+  specs       String
+  stock       Int      @default(10)
   isPopular   Boolean  @default(false)
   isNew       Boolean  @default(false)
   isPromo     Boolean  @default(false)
-  rating      Float    @default(0)
+  rating      Float    @default(4.5)
   reviewCount Int      @default(0)
-  inStock     Boolean  @default(true)
+  category    String
+  categorySlug String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   categoryRel Category? @relation(fields: [categorySlug], references: [slug])
+  orderItems  OrderItem[]
 }
 
-model Review {
-  id        String   @id @default(cuid())
+model Order {
+  id         String      @id @default(cuid())
+  userId     String?
+  userName   String
+  userPhone  String
+  quartier   String
+  ville      String
+  adresse    String
+  total      Int
+  status     String      @default("en_attente")
+  items      OrderItem[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  user       User?       @relation(fields: [userId], references: [id])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
   name      String
-  avatar    String
-  rating    Int
-  comment   String
-  product   String
-  date      String
-  createdAt DateTime @default(now())
+  price     Int
+  quantity  Int
+  image     String
+  order     Order   @relation(fields: [orderId], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
 }
 
 model FAQ {

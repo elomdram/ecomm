@@ -1,28 +1,44 @@
+import { NextRequest, NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { NextResponse } from 'next/server'
+import { Prisma } from '@prisma/client'
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const q = searchParams.get('q')
 
-    if (!q || q.trim().length === 0) {
-      return NextResponse.json([])
+    if (!q) {
+      return NextResponse.json(
+        { error: 'Le paramètre de recherche q est requis' },
+        { status: 400 }
+      )
+    }
+
+    const where: Prisma.ProductWhereInput = {
+      OR: [
+        { name: { contains: q } },
+        { description: { contains: q } },
+        { category: { contains: q } },
+        { categorySlug: { contains: q } },
+      ],
     }
 
     const products = await db.product.findMany({
-      where: {
-        OR: [
-          { name: { contains: q } },
-          { description: { contains: q } },
-          { category: { contains: q } },
-        ],
+      where,
+      take: 20,
+      include: {
+        categoryRel: {
+          select: { name: true, slug: true },
+        },
       },
-      take: 10,
     })
 
-    return NextResponse.json(products)
-  } catch {
-    return NextResponse.json({ error: 'Search failed' }, { status: 500 })
+    return NextResponse.json({ products, query: q })
+  } catch (error) {
+    console.error('Search error:', error)
+    return NextResponse.json(
+      { error: 'Erreur lors de la recherche' },
+      { status: 500 }
+    )
   }
 }
